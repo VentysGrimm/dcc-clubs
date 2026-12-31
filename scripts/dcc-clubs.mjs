@@ -22,7 +22,7 @@ async function syncSystemAIShop(shop){
  if(!game.modules.get("dcc-systemai")?.active||!api?.getAll||!api?.create||!api?.update)return {ok:false,message:"SystemAI Merchant & Shop Manager is not active or its merchant API is unavailable."};
  const marker=shop.key;
  const existing=api.getAll().find(x=>x.dccClubsKey===marker);
- const data={name:shop.name,merchant:"",kind:shop.name==="Silk Road"?"Specialist":"General Merchant",floor:1,location:shop.club,description:shop.description.replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim(),notes:"Managed by DCC Clubs. Configure stock, prices, and transactions in System AI → Merchant & Shop Manager.",barter:false};
+ const data={name:shop.name,merchant:"",kind:shop.name==="Silk Road"?"Specialist":"General Merchant",floor:1,location:shop.club,description:shop.description.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim(),notes:"Managed by DCC Clubs. Configure stock, prices, and transactions in System AI → Merchant & Shop Manager.",barter:false};
  try{
   if(existing)await api.update(existing.id,{...data,dccClubsKey:marker,dccClubsClub:shop.club,dccClubsManaged:true});
   else{const created=await api.create(data);await api.update(created.id,{dccClubsKey:marker,dccClubsClub:shop.club,dccClubsManaged:true});}

@@ -10,7 +10,7 @@ Unofficial fan-made content module for the Dungeon Crawler Carl RPG.
 - Club Vanquisher Arena with duel, team-trial, and hazard-run formats
 - Silk Road and Hobgobs and Boom Sticks automatically registered in the System AI Merchant & Shop Manager when `dcc-systemai` is active
 
-All descriptions, NPCs, quests, prices, and suggestions are original fan-created material. Not official content; not affiliated with Matt Dinniman or Renegade Game Studios. No rulebook text or official art included.
+All descriptions, NPCs, quests, prices, and suggestions are fan-created material. Not official content; not affiliated with Matt Dinniman or Renegade Game Studios. No rulebook text or official art included.
 
 ## Install
 Place this repository folder in `Data/modules/dcc-clubs/`, restart Foundry, enable the module, then as GM open **Game Settings → Module Settings → Import / Update Clubs**.

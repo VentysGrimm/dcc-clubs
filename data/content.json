@@ -129,6 +129,22 @@
       "description": "A soft-spoken construct with a dry sense of humor who tends the Quiet Nave.",
       "motivation": "Keep sacred spaces safe and welcoming.",
       "secret": "A shrine inscription changes when a particular crawler enters."
+    },
+    {
+      "name": "Veyra, Arena Marshal",
+      "club": "Club Vanquisher",
+      "role": "Arena adjudicator",
+      "description": "A disciplined veteran in a slate-gray coat who records every exchange and never confuses spectacle with victory.",
+      "motivation": "Keep sanctioned contests fair, legible, and survivable.",
+      "secret": "Has quietly changed the hazard schedule to protect a novice competitor."
+    },
+    {
+      "name": "Jax Tumbler",
+      "club": "Club Vanquisher",
+      "role": "Arena course engineer",
+      "description": "A cheerful goblin technician with a tool harness, a battered clipboard, and an instinct for unstable machinery.",
+      "motivation": "Build memorable trials without making them arbitrary.",
+      "secret": "Found evidence that someone has been altering the resonance pylons."
     }
   ],
   "items": [
@@ -290,6 +306,82 @@
         [
           "A guest asks the party to hide a house-rule violation.",
           "Moral choice"
+        ]
+      ]
+    },
+    {
+      "name": "Desperado Casino Floor Events",
+      "club": "Desperado Club",
+      "entries": [
+        [
+          "A dealer offers a side bet on the next table's outcome; the wager is legitimate but the information is not.",
+          "Wager"
+        ],
+        [
+          "A payout marker is counterfeit, and the real winner is about to be accused.",
+          "Investigation"
+        ],
+        [
+          "A regular challenges a crawler to Three-Draw Bluff for a nonmonetary favor.",
+          "Social"
+        ],
+        [
+          "A hazard-wheel result matches a symbol on a sealed courier package.",
+          "Mystery"
+        ],
+        [
+          "A high roller asks the party to quietly escort a shaken loser out of the High-Roller Rail.",
+          "Escort"
+        ],
+        [
+          "A performer claims the casino's house advantage has changed overnight.",
+          "Mystery"
+        ],
+        [
+          "Two crews dispute who owns a winning ticket; both have plausible proof.",
+          "Conflict"
+        ],
+        [
+          "A staff member requests help finding a missing counting-room ledger before closing.",
+          "Investigation"
+        ]
+      ]
+    },
+    {
+      "name": "Club Vanquisher Arena Events",
+      "club": "Club Vanquisher",
+      "entries": [
+        [
+          "A contestant yields early but their sponsor demands the match continue; the party must uphold the rules.",
+          "Judgment"
+        ],
+        [
+          "A shifting tile jams halfway through a Hazard Run, creating a rescue problem rather than a combat.",
+          "Hazard"
+        ],
+        [
+          "A team trial's guardian refuses to fight until the protected target is safely moved.",
+          "Tactical"
+        ],
+        [
+          "A sponsor offers a bonus for a dramatic finish that violates the arena's restraint code.",
+          "Moral choice"
+        ],
+        [
+          "The resonance pylons activate in the wrong sequence during a demonstration.",
+          "Hazard"
+        ],
+        [
+          "A respected champion asks the party to judge a disputed victory.",
+          "Social"
+        ],
+        [
+          "A novice challenges a veteran and requests a fair handicap.",
+          "Challenge"
+        ],
+        [
+          "A sealed maintenance panel contains evidence of deliberate course tampering.",
+          "Investigation"
         ]
       ]
     }

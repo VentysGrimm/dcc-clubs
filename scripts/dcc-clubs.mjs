@@ -6,7 +6,7 @@ Hooks.once("init",()=>{
 });
 class ClubImportMenu extends FormApplication{
  static get defaultOptions(){return foundry.utils.mergeObject(super.defaultOptions,{id:"dcc-clubs-import",title:"Desperado Club & Club Vanquisher",template:null,width:520,height:"auto"});}
- async _renderInner(){const el=document.createElement("div");el.innerHTML='<h2>Club Content Installer</h2><p>Imports two club guides, eight NPCs, eight items, six quests, two encounter tables, and a GM guide.</p><button type="button">Import / Update Content</button>';el.querySelector("button").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{await importContent();ui.notifications.info("DCC club content imported.");b.textContent="Import complete";}catch(err){console.error(err);ui.notifications.error("DCC Clubs import failed: "+err.message);b.disabled=false;}});return el;}
+ async _renderInner(){const el=document.createElement("div");el.innerHTML='<h2>Club Content Installer</h2><p>Imports two club guides, ten NPCs, eight items, six quests, four encounter tables, two locations, two shops, and a GM guide.</p><button type="button">Import / Update Content</button>';el.querySelector("button").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{await importContent();ui.notifications.info("DCC club content imported.");b.textContent="Import complete";}catch(err){console.error(err);ui.notifications.error("DCC Clubs import failed: "+err.message);b.disabled=false;}});return el;}
  async _updateObject(){}
 }
 const slug=s=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");

@@ -1,0 +1,298 @@
+{
+  "clubs": [
+    {
+      "name": "Desperado Club",
+      "folder": "Desperado Club",
+      "color": "#a33a32",
+      "description": "<h2>Desperado Club</h2><p>A neon-lit entertainment house for risk-takers, fixers, performers, gamblers, and crawlers. It sells spectacle, discretion, and carefully rationed access.</p><h3>Districts</h3><ul><li><b>Neon Floor:</b> music, performances, public challenges, introductions.</li><li><b>House Tables:</b> games of chance and skill; debts are tracked.</li><li><b>Backroom Exchange:</b> brokers, fences, rumors, discreet purchases.</li><li><b>Velvet Hall:</b> private rooms for negotiation and recovery.</li><li><b>Service Spine:</b> staff corridors, security stations, emergency routes.</li></ul><h3>House rules</h3><ol><li>No violence on the public floor.</li><li>Debts follow the member, not just the account.</li><li>Weapons may be peace-bound at the door.</li><li>Staff are protected; harming them forfeits house protection.</li></ol>",
+      "services": [
+        [
+          "Verified rumor",
+          "25 credits"
+        ],
+        [
+          "Discreet message delivery",
+          "15 credits"
+        ],
+        [
+          "Private booth, one scene",
+          "30 credits"
+        ],
+        [
+          "Brokered introduction",
+          "50 credits"
+        ],
+        [
+          "Secure storage, one floor",
+          "40 credits"
+        ],
+        [
+          "Contraband appraisal",
+          "20 credits"
+        ]
+      ]
+    },
+    {
+      "name": "Club Vanquisher",
+      "folder": "Club Vanquisher",
+      "color": "#b49a54",
+      "description": "<h2>Club Vanquisher</h2><p>An invitation-only sanctuary-club combining devotional practice, elite hospitality, restorative services, and a strict code of conduct.</p><h3>Districts</h3><ul><li><b>Threshold Gallery:</b> invitations and guest registry.</li><li><b>Quiet Nave:</b> contemplation, prayer, private rites.</li><li><b>Restoration Suites:</b> supervised recovery and treatment.</li><li><b>Laurel Court:</b> dining, salons, diplomatic meetings.</li><li><b>Vow Hall:</b> oaths, adjudication, ceremonial challenges.</li></ul><h3>House rules</h3><ol><li>Respect the Quiet Nave and Restoration Suites.</li><li>Oaths in the Vow Hall are witnessed and recorded.</li><li>Formal challenges require a sponsor and witness.</li><li>Profaning a shrine or abusing a healer may suspend membership.</li></ol>",
+      "services": [
+        [
+          "Restorative treatment",
+          "35 credits"
+        ],
+        [
+          "Expedition blessing",
+          "25 credits"
+        ],
+        [
+          "Formal mediation",
+          "40 credits"
+        ],
+        [
+          "Quiet room, one rest",
+          "30 credits"
+        ],
+        [
+          "Witnessed oath",
+          "15 credits"
+        ],
+        [
+          "Training salon, one session",
+          "45 credits"
+        ]
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "name": "Mara Vex, Floor Director",
+      "club": "Desperado Club",
+      "role": "Manager / fixer",
+      "description": "A sharply dressed human with a perfect memory for faces and unpaid tabs.",
+      "motivation": "Keep the club profitable and its public floor neutral.",
+      "secret": "Collecting evidence that a rival broker sells guest lists."
+    },
+    {
+      "name": "Rook 'Nine-Lives' Calder",
+      "club": "Desperado Club",
+      "role": "Security chief",
+      "description": "A broad-shouldered feline crawler who prefers warnings and blocks inconvenient exits.",
+      "motivation": "Protect staff and prevent public bloodshed.",
+      "secret": "Owes a dangerous favor to a former member."
+    },
+    {
+      "name": "Pip Sprocket",
+      "club": "Desperado Club",
+      "role": "Backroom broker",
+      "description": "A fast-talking mechanic who can source nearly anything for time, collateral, and discretion.",
+      "motivation": "Build a network that can survive a floor collapse.",
+      "secret": "A shipment contains a tracked item."
+    },
+    {
+      "name": "Sable Quill",
+      "club": "Desperado Club",
+      "role": "House dealer",
+      "description": "An elegant avian dealer who remembers every wager and spots desperate players.",
+      "motivation": "Find a worthy rival and keep the house trusted.",
+      "secret": "Knows an old courier signal."
+    },
+    {
+      "name": "Prior Elian Voss",
+      "club": "Club Vanquisher",
+      "role": "Steward of the Vow Hall",
+      "description": "A composed elf, generous with counsel and exacting about promises.",
+      "motivation": "Preserve the club's standing and its vows.",
+      "secret": "A senior member has broken an oath."
+    },
+    {
+      "name": "Sister Calyx",
+      "club": "Club Vanquisher",
+      "role": "Restoration attendant",
+      "description": "A practical healer who refuses to let status determine who receives care.",
+      "motivation": "Keep the Restoration Suites independent.",
+      "secret": "Treating an unregistered guest in a sealed room."
+    },
+    {
+      "name": "Dame Orra Pell",
+      "club": "Club Vanquisher",
+      "role": "Membership examiner",
+      "description": "A meticulous dwarf who evaluates applicants through conversation and references.",
+      "motivation": "Admit people who strengthen the community.",
+      "secret": "Keeps a private conduct-watch list."
+    },
+    {
+      "name": "Brother Tallow",
+      "club": "Club Vanquisher",
+      "role": "Shrine keeper",
+      "description": "A soft-spoken construct with a dry sense of humor who tends the Quiet Nave.",
+      "motivation": "Keep sacred spaces safe and welcoming.",
+      "secret": "A shrine inscription changes when a particular crawler enters."
+    }
+  ],
+  "items": [
+    {
+      "name": "Desperado Guest Token",
+      "club": "Desperado Club",
+      "price": 10,
+      "description": "One-use public-floor entry; no Backroom Exchange or private-room access."
+    },
+    {
+      "name": "Desperado House Pass",
+      "club": "Desperado Club",
+      "price": 150,
+      "description": "Membership granting public-floor access, member rates, and one requested introduction per floor."
+    },
+    {
+      "name": "Velvet-Room Keycard",
+      "club": "Desperado Club",
+      "price": 40,
+      "description": "Single-scene private booth access; discreet, not magically secure."
+    },
+    {
+      "name": "Broker's Calling Chip",
+      "club": "Desperado Club",
+      "price": 60,
+      "description": "Identifies bearer to approved brokers; request a sourcing check or rumor lead."
+    },
+    {
+      "name": "Vanquisher Guest Seal",
+      "club": "Club Vanquisher",
+      "price": 15,
+      "description": "One-use access to public salons and Laurel Court."
+    },
+    {
+      "name": "Vanquisher Signet",
+      "club": "Club Vanquisher",
+      "price": 200,
+      "description": "Membership granting member salons and one formal mediation request per floor."
+    },
+    {
+      "name": "Vow-Witness Ribbon",
+      "club": "Club Vanquisher",
+      "price": 25,
+      "description": "Identifies its bearer as a sworn witness in the club registry."
+    },
+    {
+      "name": "Restoration Voucher",
+      "club": "Club Vanquisher",
+      "price": 50,
+      "description": "Prepaid voucher for one standard restorative treatment."
+    }
+  ],
+  "quests": [
+    {
+      "name": "The Guest List Leak",
+      "club": "Desperado Club",
+      "hook": "Mara asks the crawlers to identify who sells private guest information.",
+      "objective": "Trace the leak through a staged rumor, compromised courier, and broker ledger.",
+      "complication": "An innocent staff member is being framed.",
+      "reward": "Backroom Exchange contact and 100 credits per crawler.",
+      "twist": "The buyer is trying to prevent an ambush, not arrange one."
+    },
+    {
+      "name": "A Debt in the House",
+      "club": "Desperado Club",
+      "hook": "Rook asks the party to find a member who vanished after a high-stakes wager.",
+      "objective": "Find the member and establish whether the debt is legitimate.",
+      "complication": "The member fled an extortion scheme voluntarily.",
+      "reward": "Waived service fee, secure storage, and a security favor."
+    },
+    {
+      "name": "The Last Honest Game",
+      "club": "Desperado Club",
+      "hook": "Sable offers a prize to anyone who proves a popular game is manipulated.",
+      "objective": "Observe three rounds and expose the cheat without causing a riot.",
+      "complication": "The cheat is a coerced staff favorite.",
+      "reward": "Prize and Sable's private courier signal."
+    },
+    {
+      "name": "The Unkept Vow",
+      "club": "Club Vanquisher",
+      "hook": "Prior Elian needs evidence that a senior member violated a recorded oath.",
+      "objective": "Interview witnesses, inspect the registry, and present findings in the Vow Hall.",
+      "complication": "The oath was broken to protect a vulnerable guest.",
+      "reward": "Formal commendation and one free restorative treatment."
+    },
+    {
+      "name": "A Room That Should Be Empty",
+      "club": "Club Vanquisher",
+      "hook": "Sister Calyx asks the party to investigate an apparently occupied sealed suite.",
+      "objective": "Identify who is inside and why the registry shows no guest.",
+      "complication": "The hidden guest witnessed a dangerous political bargain.",
+      "reward": "Healing contact and temporary sanctuary access."
+    },
+    {
+      "name": "The Changing Inscription",
+      "club": "Club Vanquisher",
+      "hook": "Brother Tallow reports that a shrine inscription changes near one crawler.",
+      "objective": "Observe the phenomenon and find the inscription's missing context.",
+      "complication": "It is a warning about a choice, not a fixed prophecy.",
+      "reward": "Custom blessing, safe lodging, and a floor-mystery clue."
+    }
+  ],
+  "encounters": [
+    {
+      "name": "Desperado Club Complications",
+      "club": "Desperado Club",
+      "entries": [
+        [
+          "A performer recognizes a crawler and asks for help.",
+          "Social"
+        ],
+        [
+          "A dealer offers a fair but tempting wager.",
+          "Social"
+        ],
+        [
+          "A public argument draws security; the party is asked to mediate.",
+          "Social"
+        ],
+        [
+          "A courier drops a sealed package and vanishes.",
+          "Investigation"
+        ],
+        [
+          "A rival crew offers a nonlethal public contest.",
+          "Challenge"
+        ],
+        [
+          "A service corridor locks down after a false alarm.",
+          "Hazard"
+        ]
+      ]
+    },
+    {
+      "name": "Club Vanquisher Complications",
+      "club": "Club Vanquisher",
+      "entries": [
+        [
+          "A member requests a witness for a difficult apology.",
+          "Social"
+        ],
+        [
+          "A novice misplaced a ceremonial object.",
+          "Investigation"
+        ],
+        [
+          "A formal challenge sponsor conceals a condition.",
+          "Social"
+        ],
+        [
+          "The Restoration Suites receive an influx of patients.",
+          "Pressure"
+        ],
+        [
+          "A shrine offering is replaced with a personal message.",
+          "Investigation"
+        ],
+        [
+          "A guest asks the party to hide a house-rule violation.",
+          "Moral choice"
+        ]
+      ]
+    }
+  ],
+  "gmGuide": "<h2>GM Operations</h2><p><b>Optional membership conflict:</b> Full memberships may be mutually exclusive. Guest tokens and escorted visits do not trigger the restriction. The GM may waive it for story reasons.</p><ol><li>Record membership credentials in character inventory.</li><li>When granting a second full membership, decide whether the first is suspended.</li><li>Temporary access may be granted for a specific scene or quest.</li></ol><h3>Scene procedure</h3><ol><li>Establish the district entered.</li><li>Identify the party's goal: service, information, rest, access, or trouble.</li><li>Use NPCs as gatekeepers and roll on the relevant complication table when useful.</li><li>Set checks, prices, and consequences to match the current floor.</li></ol><h3>System notes</h3><p>NPCs use the <code>mob</code> actor type and are intentionally left without fixed combat statistics. Verify field compatibility with your installed system version.</p>"
+}

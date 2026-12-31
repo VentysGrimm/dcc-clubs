@@ -4,10 +4,10 @@ Unofficial fan-made content module for the Dungeon Crawler Carl RPG.
 
 ## Included
 - Desperado Club and Club Vanquisher journals, districts, rules, and service menus
-- 8 NPCs, 8 membership/utility items, 6 quests, 2 complication roll tables
+- 10 NPCs, 8 membership/utility items, 6 quests, 4 location and club complication roll tables
 - GM operations guide with optional mutually-exclusive full-membership rule
-- Desperado Casino with three playable games, stakes, payouts, services, and hooks
-- Club Vanquisher Arena with duel, team-trial, and hazard-run formats
+- Desperado Casino with three playable games, stakes, payouts, casino staff, event table, services, and hooks
+- Club Vanquisher Arena with named staff, duel, team-trial, and hazard-run formats plus its own event table
 - Silk Road and Hobgobs and Boom Sticks automatically registered in the System AI Merchant & Shop Manager when `dcc-systemai` is active
 
 All descriptions, NPCs, quests, prices, and suggestions are fan-created material. Not official content; not affiliated with Matt Dinniman or Renegade Game Studios. No rulebook text or official art included.

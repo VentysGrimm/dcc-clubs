@@ -72,7 +72,7 @@ async function startThreeDraw() {
     const [name, userName, anteText] = line.split("|").map(value => value.trim());
     return { name, user: users.find(user => user.name.toLowerCase() === (userName || "").toLowerCase()), ante: Number(anteText), committed: Number(anteText), folded: false, raised: false };
   }).filter(player => player.name);
-  if (players.length < 2 || players.length > 6 || players.some(player => !Number.isInteger(player.ante) || player.ante < 5 || player.ante > 25)) return ui.notifications.error("Enter 2–6 players with antes from 5–25 credits.");
+  if (players.length < 2 || players.length > 6 || players.some(player => !Number.isInteger(player.ante) || player.ante < 5 || player.ante > 25) || players.some(player => player.ante !== players[0].ante)) return ui.notifications.error("Enter 2–6 players with the same whole-number ante from 5–25 credits.");
   const deck = rollDeck(), state = { players, pot: players.reduce((sum, p) => sum + p.ante, 0) };
   for (const player of players) { player.cards = [deck.pop(), deck.pop(), deck.pop()]; privateCards(player, "Your initial hand"); }
   await bettingRound(state, "Opening betting");
@@ -95,7 +95,7 @@ async function startThreeDraw() {
         for (const opponent of active.filter(p => p !== player)) {
           const response = await dialog(`Bluff response — ${opponent.name}`, `<p>${player.name} succeeded on the Personality bluff and raised ${raise} credits. Call or fold?</p>`, { call: { label: "Call", run: () => "call" }, fold: { label: "Fold", run: () => "fold" } });
           if (response === "fold" || response === null) opponent.folded = true;
-          else { opponent.committed += raise; state.pot += raise; }
+          else if (opponent.committed + raise <= 25) { opponent.committed += raise; state.pot += raise; } else { opponent.folded = true; ChatMessage.create({ content: `${opponent.name} cannot cover the bluff raise within the 25-credit table limit and folds.` }); }
         }
       } else ChatMessage.create({ content: `${player?.name || "Bluff"} failed the Personality bluff or could not raise within the 25-credit table limit.` });
     }

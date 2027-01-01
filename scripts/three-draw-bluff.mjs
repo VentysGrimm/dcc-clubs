@@ -1,4 +1,5 @@
 const MODULE_ID = "dcc-clubs";
+const SYSTEMAI_SETTINGS_ID = "dcc-systemai";
 const SUITS = ["clubs", "diamonds", "hearts", "spades"];
 const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 const VALUES = Object.fromEntries(RANKS.map((rank, index) => [rank, index + 2]));
@@ -120,4 +121,4 @@ class ThreeDrawBluffMenu extends FormApplication {
   }
   async _updateObject() {}
 }
-Hooks.once("init", () => game.settings.registerMenu(MODULE_ID, "threeDrawBluffMenu", { name: "Three-Draw Bluff", label: "Open Three-Draw Bluff", hint: "Run a GM-controlled Three-Draw Bluff hand.", icon: "fas fa-clone", type: ThreeDrawBluffMenu, restricted: true }));
+Hooks.once("init", () => game.settings.registerMenu(SYSTEMAI_SETTINGS_ID, "dccClubsThreeDrawBluff", { name: "Three-Draw Bluff", label: "Open Three-Draw Bluff", hint: "Run a GM-controlled Three-Draw Bluff hand.", icon: "fas fa-clone", type: ThreeDrawBluffMenu, restricted: true }));

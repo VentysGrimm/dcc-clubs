@@ -13,6 +13,7 @@ Hooks.once("ready", () => {
   core.registry.register(ID, { title: "DCC Clubs", version: game.modules.get(ID)?.version ?? "unknown", apiVersion: 1, capabilities: CAPABILITIES });
   core.registry.setStatus(ID, "active");
   Hooks.on("dccClubs:contentImported", payload => emit("clubs.content.imported", payload));
+  Hooks.on("updateActor", actor => { const club = actor.getFlag(ID, "club"); if (club) emit("clubs.actor.updated", { actorId: actor.id, actorName: actor.name, club }); });
   Hooks.on("dccClubs:gameCompleted", payload => emit("clubs.game.completed", payload));
   Hooks.on("dccClubs:questUpdated", payload => emit("clubs.quest.updated", payload));
   core.events.subscribe("systemai.announcement.created", event => Hooks.callAll("dccClubs:systemAnnouncement", foundry.utils.deepClone(event.payload)), { owner: ID });

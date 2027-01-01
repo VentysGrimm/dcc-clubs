@@ -18,7 +18,7 @@ function parsePlayers(raw, min, max, minStake, maxStake) {
     const [name, stakeText, sideText] = line.split("|").map(part => part.trim());
     return { name, stake: Number(stakeText), side: sideText ? Number(sideText) : 0 };
   }).filter(player => player.name);
-  if (players.length < min || players.length > max || players.some(p => !Number.isInteger(p.stake) || p.stake < minStake || p.stake > maxStake || !Number.isInteger(p.side) || p.side < 0)) {
+  if (players.length < min || players.length > max || players.some(p => !Number.isInteger(p.stake) || p.stake < minStake || p.stake > maxStake || !Number.isInteger(p.side) || p.side < 0 || p.side > 5)) {
     throw new Error(`Enter ${min}–${max} players with whole-number stakes from ${minStake} to ${maxStake}. Optional side stakes must be whole numbers of 0 or more.`);
   }
   return players;
@@ -60,7 +60,7 @@ async function houseChallenge() {
   if (!raw) return;
   if (!raw.a || !raw.b || !Number.isInteger(raw.stake) || raw.stake < 10 || raw.stake > 100 || !Number.isFinite(raw.rollA) || !Number.isFinite(raw.rollB)) return ui.notifications.error("Enter two names, a 10–100 credit stake, and both check totals.");
   const pot = raw.stake * 2, fee = Math.floor(pot * .1);
-  if (raw.rollA === raw.rollB) return casinoChat("House Challenge — Tie", `<p>${escapeHtml(raw.a)} and ${escapeHtml(raw.b)} tied at ${raw.rollA}. Split the ${credits(pot)} pot (${credits(raw.stake)} each); waive the fee if no sudden-death round is played.</p>`);
+  if (raw.rollA === raw.rollB) { const sudden = await askDialog("House Challenge — Tie", "The checks tied. Play one sudden-death round or split the pot?", { sudden: { label: "Sudden death", run: () => true }, split: { label: "Split pot", run: () => false } }); if (sudden) { const a = roll(20), b = roll(20); if (a === b) return casinoChat("House Challenge — Second tie", `<p>Sudden death tied again (${a}). Split ${credits(pot)}; house fee waived.</p>`); const winner = a > b ? raw.a : raw.b; return casinoChat("House Challenge — Sudden death", `<p>Sudden-death rolls: ${escapeHtml(raw.a)} ${a}, ${escapeHtml(raw.b)} ${b}. ${escapeHtml(winner)} wins ${credits(pot - fee)} after fee.</p>`); } return casinoChat("House Challenge — Tie", `<p>${escapeHtml(raw.a)} and ${escapeHtml(raw.b)} tied at ${raw.rollA}. Split the ${credits(pot)} pot; fee waived.</p>`); }
   const winner = raw.rollA > raw.rollB ? raw.a : raw.b;
   await casinoChat("House Challenge", `<p>${escapeHtml(raw.a)} rolled ${raw.rollA}; ${escapeHtml(raw.b)} rolled ${raw.rollB}.</p><p><b>Winner:</b> ${escapeHtml(winner)} receives ${credits(pot - fee)} after the 10% house fee (${credits(fee)}).</p>`);
 }
@@ -118,13 +118,13 @@ async function pairOfKings() {
   });
   let raised = !!response;
   if (raised) {
-    const called = await askDialog("Pair of Kings — Response", "Opponent: call the 5-credit raise or fold?", {
+    const opponent = raiseBy === raw.a ? raw.b : raw.a;\n    const called = await askDialog("Pair of Kings — Response", `${escapeHtml(opponent)}: call the 5-credit raise or fold?`, {
       call: { label: "Call", run: () => true }, fold: { label: "Fold", run: () => false }
     });
-    if (!called) return casinoChat("Pair of Kings", `<p>${escapeHtml(initiative === raw.a ? raw.b : raw.a)} folded. ${escapeHtml(initiative)} takes the committed pot of ${credits(raw.stake * 2 + 5)} before the house fee; GM distribute.</p>`);
+    if (!called) { const pot = raw.stake * 2 + 5, fee = Math.floor(pot * .1); return casinoChat("Pair of Kings", `<p>${escapeHtml(opponent)} folded. ${escapeHtml(raiseBy)} takes ${credits(pot - fee)} after the 10% house fee.</p>`); }
   }
   const pot = raw.stake * 2 + (raised ? 10 : 0), fee = Math.floor(pot * .1);
-  if (a === b) return casinoChat("Pair of Kings — Tie", `<p>Both players rolled ${a}. Split ${credits(pot - fee)} after the ${credits(fee)} fee, or run sudden death per journal.</p>`);
+  if (a === b) { const sudden = await askDialog("Pair of Kings — Tie", "Both hidden totals match. Play sudden death or split the pot?", { sudden: { label: "Sudden death", run: () => true }, split: { label: "Split pot", run: () => false } }); if (!sudden) return casinoChat("Pair of Kings — Tie", `<p>Both players rolled ${a}. Split ${credits(pot)}; house fee waived.</p>`); let da = roll(6), db = roll(6); if (da === db) { da = roll(6); db = roll(6); } if (da === db) return casinoChat("Pair of Kings — Second tie", `<p>Sudden-death dice tied twice. Split ${credits(pot)}.</p>`); const winner = da > db ? raw.a : raw.b; return casinoChat("Pair of Kings — Sudden death", `<p>Sudden-death dice: ${escapeHtml(raw.a)} ${da}, ${escapeHtml(raw.b)} ${db}. ${escapeHtml(winner)} receives ${credits(pot - fee)}.</p>`); }
   const winner = a > b ? raw.a : raw.b;
   await casinoChat("Pair of Kings — Reveal", `<p>${escapeHtml(raw.a)}: ${a}. ${escapeHtml(raw.b)}: ${b}.</p><p><b>${escapeHtml(winner)}</b> wins ${credits(pot - fee)} after the 10% fee.</p>`);
 }

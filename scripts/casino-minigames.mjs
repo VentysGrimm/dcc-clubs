@@ -1,4 +1,5 @@
 const MODULE_ID = "dcc-clubs";
+const SYSTEMAI_SETTINGS_ID = "dcc-systemai";
 const GAMES = [["hazard-wheel","Hazard Wheel"],["house-challenge","House Challenge"],["crown-and-cinders","Crown & Cinders"],["last-call","Last Call"],["pair-of-kings","Pair of Kings"],["wheel-of-fortune","Wheel of Fortune"]];
 const d6 = () => Math.floor(Math.random()*6)+1;
 const d12 = () => Math.floor(Math.random()*12)+1;
@@ -87,4 +88,4 @@ class CasinoMinigamesMenu extends FormApplication{
   async _renderInner(){const root=document.createElement("div");root.innerHTML='<h2>Desperado Casino</h2><p>GM-operated game workflows. Credit transfers remain under GM control.</p>'+GAMES.map(([id,name])=>`<p><button type="button" data-game="${id}" style="width:100%">Run ${name}</button></p>`).join("");root.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>runGame(button.dataset.game)));return root;}
   async _updateObject(){}
 }
-Hooks.once("init",()=>game.settings.registerMenu(MODULE_ID,"casinoMinigamesMenu",{name:"Desperado Casino Minigames",label:"Open Casino Minigames",hint:"Run GM-assisted casino games.",icon:"fas fa-dice",type:CasinoMinigamesMenu,restricted:true}));
+Hooks.once("init",()=>game.settings.registerMenu(SYSTEMAI_SETTINGS_ID,"dccClubsCasinoMinigames",{name:"Desperado Casino Minigames",label:"Open Casino Minigames",hint:"Run GM-assisted casino games.",icon:"fas fa-dice",type:CasinoMinigamesMenu,restricted:true}));

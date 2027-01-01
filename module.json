@@ -2,7 +2,7 @@
   "id": "dcc-clubs",
   "title": "Dungeon Crawler Carl — Desperado Club & Club Vanquisher",
   "description": "Unofficial Foundry VTT V14 content module adding two clubs, NPCs, membership items, quests, services, and encounter tables.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "authors": [
     {
       "name": "VentysGrimm"
@@ -14,7 +14,8 @@
   },
   "esmodules": [
     "scripts/dcc-clubs.mjs",
-    "scripts/three-draw-bluff.mjs"
+    "scripts/three-draw-bluff.mjs",
+    "scripts/casino-minigames.mjs"
   ],
   "manifest": "https://raw.githubusercontent.com/VentysGrimm/dcc-clubs/main/module.json",
   "download": "https://github.com/VentysGrimm/dcc-clubs/archive/refs/heads/main.zip",

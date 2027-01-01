@@ -25,7 +25,7 @@ function parsePlayers(raw, min, max, minStake, maxStake) {
 }
 async function setupPlayers(title, instructions, min, max, minStake, maxStake, side = false) {
   const example = side ? "Player 1 | 10 | 2\nPlayer 2 | 10 | 0" : "Player 1 | 10\nPlayer 2 | 10";
-  const raw = await askDialog(title, `<p>${instructions}</p><p>One player per line: <code>Name | stake${side ? " | optional side stake" : ""}</code>.</p><textarea name="players" style="width:100%;height:120px">${example}</textarea>`, { start: { label: "Start game", run: html => html.find('[name="players"]').val() } });
+  const raw = await askDialog(title, `<p>${instructions}</p><p>One player per line: <code>Name | stake${side ? " | side stake | exact result (Hazard Wheel) or low/middle/high (Fortune)" : ""}</code>.</p><textarea name="players" style="width:100%;height:120px">${example}</textarea>`, { start: { label: "Start game", run: html => html.find('[name="players"]').val() } });
   if (raw === null) return null;
   try { return parsePlayers(raw, min, max, minStake, maxStake); } catch (error) { ui.notifications.error(error.message); return setupPlayers(title, instructions, min, max, minStake, maxStake, side); }
 }
@@ -35,10 +35,10 @@ async function hazardWheel() {
   const result = roll(6);
   const rows = players.map(p => {
     const main = result === 1 ? 0 : result <= 3 ? p.stake : result <= 5 ? Math.floor(p.stake * 1.25) : Math.floor(p.stake * 1.5);
-    const side = p.side ? (p.side <= 5 && p.side === result ? p.side * 4 : 0) : 0;
+    const side = p.side ? (p.side <= 5 && Number(p.call) === result ? p.side * 4 : 0) : 0;
     return `<tr><td>${escapeHtml(p.name)}</td><td>${p.stake}</td><td>${main}</td><td>${side}</td></tr>`;
   }).join("");
-  await casinoChat("Hazard Wheel", `<p>1d6 result: <b>${result}</b>.</p><table><tr><th>Player</th><th>Main stake</th><th>Main return</th><th>Exact-result side return</th></tr>${rows}</table><p>Returns include stake. Side stake only wins if its entered value equals the result. GM: verify side stakes are 0–5 and distribute manually.</p>`);
+  await casinoChat("Hazard Wheel", `<p>1d6 result: <b>${result}</b>.</p><table><tr><th>Player</th><th>Main stake</th><th>Main return</th><th>Exact-result side return</th></tr>${rows}</table><p>Returns include stake. Side stake only wins if its entered value equals the result. Side return is 4× the side stake when the entered exact-result call matches; verify side stakes are 0–5.</p>`);
 }
 async function wheelFortune() {
   const players = await setupPlayers("Wheel of Fortune", "Independent bets; main stake 5–50 credits. Optional color side stake is entered as 0–5 credits.", 1, 20, 5, 50, true);
@@ -48,13 +48,13 @@ async function wheelFortune() {
   const multiplier = result <= 5 ? 0 : result <= 8 ? 1 : result <= 10 ? 1.5 : result === 11 ? 3 : 5;
   const rows = players.map(p => {
     const main = Math.floor(p.stake * multiplier);
-    const side = p.side ? (Math.ceil(result / 4) === 1 || Math.ceil(result / 4) === 2 || Math.ceil(result / 4) === 3 ? Math.floor(p.side * 2) : 0) : 0;
+    const group = result <= 4 ? "low" : result <= 8 ? "middle" : "high";\n    const side = p.side && p.call.toLowerCase() === group ? Math.floor(p.side * 2) : 0;
     return `<tr><td>${escapeHtml(p.name)}</td><td>${p.stake}</td><td>${main}</td><td>${side}</td></tr>`;
   }).join("");
-  await casinoChat("Wheel of Fortune", `<p>1d12 result: <b>${result} — ${band}</b>.</p><table><tr><th>Player</th><th>Main stake</th><th>Main return</th><th>Side return*</th></tr>${rows}</table><p>*The table's optional color wager needs a declared low/middle/high selection; this assisted workflow records the side stake but leaves color selection and side payout to the GM. Main returns include the original stake.</p>`);
+  await casinoChat("Wheel of Fortune", `<p>1d12 result: <b>${result} — ${band}</b>.</p><table><tr><th>Player</th><th>Main stake</th><th>Main return</th><th>Side return*</th></tr>${rows}</table><p>Color side wagers pay 2× total return when the selected low (1–4), middle (5–8), or high (9–12) group hits. Main returns include the original stake.</p>`);
 }
 async function houseChallenge() {
-  const raw = await askDialog("House Challenge", "Two contestants stake equally (10–100 credits). Enter both names and their DCC check totals after they choose an agreed contest.", {
+  const raw = await askDialog("House Challenge", `<p>Two contestants stake equally (10–100 credits). Choose an agreed contest and enter their check totals.</p><label>Contestant A <input name="a"></label><label>Contestant B <input name="b"></label><label>Stake each (10–100) <input name="stake" type="number" min="10" max="100" value="10"></label><label>A check total <input name="rollA" type="number"></label><label>B check total <input name="rollB" type="number"></label>`, {
     resolve: { label: "Resolve contest", run: html => ({ a: html.find('[name="a"]').val(), b: html.find('[name="b"]').val(), stake: Number(html.find('[name="stake"]').val()), rollA: Number(html.find('[name="rollA"]').val()), rollB: Number(html.find('[name="rollB"]').val()) }) }
   });
   if (!raw) return;
@@ -106,7 +106,7 @@ async function lastCall() {
   await casinoChat("Last Call", `<ul>${output.join("")}</ul><p>Returns include original stake. Natural 1 and 21+ bust lose the stake.</p>`);
 }
 async function pairOfKings() {
-  const raw = await askDialog("Pair of Kings", "Exactly two players. Enter names, stakes (10–40), and Personality check totals. The GM can roll these in Foundry and enter totals.", {
+  const raw = await askDialog("Pair of Kings", `<p>Exactly two players. Enter names, equal stakes (10–40), and Personality check totals. Dice are rolled secretly by the tool.</p><label>Player A <input name="a"></label><label>Player B <input name="b"></label><label>Stake each <input name="stake" type="number" min="10" max="40" value="20"></label><label>A Personality total <input name="pa" type="number"></label><label>B Personality total <input name="pb" type="number"></label>`, {
     resolve: { label: "Deal hidden dice", run: html => ({ a: html.find('[name="a"]').val(), b: html.find('[name="b"]').val(), stake: Number(html.find('[name="stake"]').val()), pa: Number(html.find('[name="pa"]').val()), pb: Number(html.find('[name="pb"]').val()) }) }
   });
   if (!raw) return;

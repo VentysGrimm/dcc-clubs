@@ -1,155 +1,90 @@
 const MODULE_ID = "dcc-clubs";
-const casinoGames = [
-  ["three-draw-bluff", "Three-Draw Bluff"], ["hazard-wheel", "Hazard Wheel"],
-  ["house-challenge", "House Challenge"], ["crown-and-cinders", "Crown & Cinders"],
-  ["last-call", "Last Call"], ["pair-of-kings", "Pair of Kings"], ["wheel-of-fortune", "Wheel of Fortune"]
-];
-const roll = sides => Math.floor(Math.random() * sides) + 1;
-const credits = n => `${n} credits`;
-const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function casinoChat(title, body) {
-  return ChatMessage.create({ speaker: { alias: "Desperado Casino Dealer" }, content: `<h2>${title}</h2>${body}` });
+const GAMES = [["hazard-wheel","Hazard Wheel"],["house-challenge","House Challenge"],["crown-and-cinders","Crown & Cinders"],["last-call","Last Call"],["pair-of-kings","Pair of Kings"],["wheel-of-fortune","Wheel of Fortune"]];
+const d6 = () => Math.floor(Math.random()*6)+1;
+const d12 = () => Math.floor(Math.random()*12)+1;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => `${n} credits`;
+function post(title, body) { return ChatMessage.create({speaker:{alias:"Desperado Casino Dealer"},content:`<h2>${title}</h2>${body}`}); }
+function prompt(title, content, buttons) {
+  return new Promise(resolve => new Dialog({title,content,buttons:Object.fromEntries(Object.entries(buttons).map(([k,v])=>[k,{label:v.label,callback:html=>resolve(v.run(html))}])),default:Object.keys(buttons)[0],close:()=>resolve(null)}).render(true));
 }
-function askDialog(title, content, buttons) {
-  return new Promise(resolve => new Dialog({ title, content, buttons: Object.fromEntries(Object.entries(buttons).map(([key, button]) => [key, { label: button.label, callback: html => resolve(button.run(html)) }])), default: Object.keys(buttons)[0], close: () => resolve(null) }).render(true));
-}
-function parsePlayers(raw, min, max, minStake, maxStake) {
-  const players = raw.split("\n").map(line => {
-    const [name, stakeText, sideText] = line.split("|").map(part => part.trim());
-    return { name, stake: Number(stakeText), side: sideText ? Number(sideText) : 0 };
-  }).filter(player => player.name);
-  if (players.length < min || players.length > max || players.some(p => !Number.isInteger(p.stake) || p.stake < minStake || p.stake > maxStake || !Number.isInteger(p.side) || p.side < 0 || p.side > 5)) {
-    throw new Error(`Enter ${min}–${max} players with whole-number stakes from ${minStake} to ${maxStake}. Optional side stakes must be whole numbers of 0 or more.`);
-  }
+function parsePlayers(raw,min,max,minStake,maxStake,side=false) {
+  const players=raw.split("\n").map(line=>{
+    const [name,stakeText,sideText,callText]=line.split("|").map(x=>x.trim());
+    return {name,stake:Number(stakeText),side:sideText?Number(sideText):0,call:callText||""};
+  }).filter(p=>p.name);
+  if(players.length<min||players.length>max||players.some(p=>!Number.isInteger(p.stake)||p.stake<minStake||p.stake>maxStake||!Number.isInteger(p.side)||p.side<0||p.side>(side?5:0))) throw new Error(`Enter ${min}–${max} players, stakes ${minStake}–${maxStake}, and side stakes 0–5 where used.`);
   return players;
 }
-async function setupPlayers(title, instructions, min, max, minStake, maxStake, side = false) {
-  const example = side ? "Player 1 | 10 | 2\nPlayer 2 | 10 | 0" : "Player 1 | 10\nPlayer 2 | 10";
-  const raw = await askDialog(title, `<p>${instructions}</p><p>One player per line: <code>Name | stake${side ? " | side stake | exact result (Hazard Wheel) or low/middle/high (Fortune)" : ""}</code>.</p><textarea name="players" style="width:100%;height:120px">${example}</textarea>`, { start: { label: "Start game", run: html => html.find('[name="players"]').val() } });
-  if (raw === null) return null;
-  try { return parsePlayers(raw, min, max, minStake, maxStake); } catch (error) { ui.notifications.error(error.message); return setupPlayers(title, instructions, min, max, minStake, maxStake, side); }
+async function playerSetup(title,desc,min,max,minStake,maxStake,side=false) {
+  const sample=side?"Player 1 | 10 | 2 | 4\nPlayer 2 | 10 | 0 | ":"Player 1 | 10\nPlayer 2 | 10";
+  const raw=await prompt(title,`<p>${desc}</p><p>One player per line: <code>Name | stake${side?" | side stake | exact result or low/middle/high":""}</code></p><textarea name="players" style="width:100%;height:120px">${sample}</textarea>`,{go:{label:"Start",run:h=>h.find("[name=players]").val()}});
+  if(raw===null)return null;
+  try{return parsePlayers(raw,min,max,minStake,maxStake,side);}catch(e){ui.notifications.error(e.message);return playerSetup(title,desc,min,max,minStake,maxStake,side);}
 }
-async function hazardWheel() {
-  const players = await setupPlayers("Hazard Wheel", "Independent bets; stakes 10–50. Optional exact-result side stake 0–5 is entered after the main stake.", 1, 20, 10, 50, true);
-  if (!players) return;
-  const result = roll(6);
-  const rows = players.map(p => {
-    const main = result === 1 ? 0 : result <= 3 ? p.stake : result <= 5 ? Math.floor(p.stake * 1.25) : Math.floor(p.stake * 1.5);
-    const side = p.side ? (p.side <= 5 && Number(p.call) === result ? p.side * 4 : 0) : 0;
-    return `<tr><td>${escapeHtml(p.name)}</td><td>${p.stake}</td><td>${main}</td><td>${side}</td></tr>`;
-  }).join("");
-  await casinoChat("Hazard Wheel", `<p>1d6 result: <b>${result}</b>.</p><table><tr><th>Player</th><th>Main stake</th><th>Main return</th><th>Exact-result side return</th></tr>${rows}</table><p>Returns include stake. Side stake only wins if its entered value equals the result. Side return is 4× the side stake when the entered exact-result call matches; verify side stakes are 0–5.</p>`);
+async function hazardWheel(){
+  const ps=await playerSetup("Hazard Wheel","Independent wagers; main stake 10–50. Optional exact-result side wager 0–5.",1,20,10,50,true);if(!ps)return;
+  const r=d6(),rows=ps.map(p=>{const main=r===1?0:r<=3?p.stake:r<=5?Math.floor(p.stake*1.25):Math.floor(p.stake*1.5);const side=p.side&&Number(p.call)===r?p.side*4:0;return `<tr><td>${esc(p.name)}</td><td>${p.stake}</td><td>${main}</td><td>${side}</td></tr>`;}).join("");
+  post("Hazard Wheel",`<p>Shared 1d6 result: <b>${r}</b>.</p><table><tr><th>Player</th><th>Stake</th><th>Main return</th><th>Exact side return</th></tr>${rows}</table><p>Returns include stake. Exact-result side wager pays 4× total return. GM distributes credits.</p>`);
 }
-async function wheelFortune() {
-  const players = await setupPlayers("Wheel of Fortune", "Independent bets; main stake 5–50 credits. Optional color side stake is entered as 0–5 credits.", 1, 20, 5, 50, true);
-  if (!players) return;
-  const result = roll(12);
-  const band = result <= 5 ? "Empty purse" : result <= 8 ? "Fortune's favor" : result <= 10 ? "Silver prize" : result === 11 ? "Golden prize" : "Grand fortune";
-  const multiplier = result <= 5 ? 0 : result <= 8 ? 1 : result <= 10 ? 1.5 : result === 11 ? 3 : 5;
-  const rows = players.map(p => {
-    const main = Math.floor(p.stake * multiplier);
-    const group = result <= 4 ? "low" : result <= 8 ? "middle" : "high";\n    const side = p.side && p.call.toLowerCase() === group ? Math.floor(p.side * 2) : 0;
-    return `<tr><td>${escapeHtml(p.name)}</td><td>${p.stake}</td><td>${main}</td><td>${side}</td></tr>`;
-  }).join("");
-  await casinoChat("Wheel of Fortune", `<p>1d12 result: <b>${result} — ${band}</b>.</p><table><tr><th>Player</th><th>Main stake</th><th>Main return</th><th>Side return*</th></tr>${rows}</table><p>Color side wagers pay 2× total return when the selected low (1–4), middle (5–8), or high (9–12) group hits. Main returns include the original stake.</p>`);
+async function wheelFortune(){
+  const ps=await playerSetup("Wheel of Fortune","Independent wagers; main stake 5–50. Optional color side wager 0–5; call low, middle, or high.",1,20,5,50,true);if(!ps)return;
+  const r=d12(),band=r<=5?"Empty purse":r<=8?"Fortune's favor":r<=10?"Silver prize":r===11?"Golden prize":"Grand fortune",mult=r<=5?0:r<=8?1:r<=10?1.5:r===11?3:5,group=r<=4?"low":r<=8?"middle":"high";
+  const rows=ps.map(p=>{const main=Math.floor(p.stake*mult),side=p.side&&p.call.toLowerCase()===group?p.side*2:0;return `<tr><td>${esc(p.name)}</td><td>${p.stake}</td><td>${main}</td><td>${side}</td></tr>`;}).join("");
+  post("Wheel of Fortune",`<p>Shared 1d12 result: <b>${r} — ${band}</b> (${group}).</p><table><tr><th>Player</th><th>Stake</th><th>Main return</th><th>Color side return</th></tr>${rows}</table><p>Main returns include stake; matching low (1–4), middle (5–8), or high (9–12) side bets return 2× stake total.</p>`);
 }
-async function houseChallenge() {
-  const raw = await askDialog("House Challenge", `<p>Two contestants stake equally (10–100 credits). Choose an agreed contest and enter their check totals.</p><label>Contestant A <input name="a"></label><label>Contestant B <input name="b"></label><label>Stake each (10–100) <input name="stake" type="number" min="10" max="100" value="10"></label><label>A check total <input name="rollA" type="number"></label><label>B check total <input name="rollB" type="number"></label>`, {
-    resolve: { label: "Resolve contest", run: html => ({ a: html.find('[name="a"]').val(), b: html.find('[name="b"]').val(), stake: Number(html.find('[name="stake"]').val()), rollA: Number(html.find('[name="rollA"]').val()), rollB: Number(html.find('[name="rollB"]').val()) }) }
-  });
-  if (!raw) return;
-  if (!raw.a || !raw.b || !Number.isInteger(raw.stake) || raw.stake < 10 || raw.stake > 100 || !Number.isFinite(raw.rollA) || !Number.isFinite(raw.rollB)) return ui.notifications.error("Enter two names, a 10–100 credit stake, and both check totals.");
-  const pot = raw.stake * 2, fee = Math.floor(pot * .1);
-  if (raw.rollA === raw.rollB) { const sudden = await askDialog("House Challenge — Tie", "The checks tied. Play one sudden-death round or split the pot?", { sudden: { label: "Sudden death", run: () => true }, split: { label: "Split pot", run: () => false } }); if (sudden) { const next = await askDialog("House Challenge — Sudden-death checks", `<p>Choose a different contest approach and enter the new check totals.</p><label>${escapeHtml(raw.a)} <input name="a" type="number"></label><label>${escapeHtml(raw.b)} <input name="b" type="number"></label>`, { resolve: { label: "Resolve", run: html => ({ a: Number(html.find("[name=a]").val()), b: Number(html.find("[name=b]").val()) }) } }); if (!next || !Number.isFinite(next.a) || !Number.isFinite(next.b)) return ui.notifications.error("Enter both sudden-death check totals."); if (next.a === next.b) return casinoChat("House Challenge — Second tie", `<p>Sudden death tied again. Split ${credits(pot)}; house fee waived.</p>`); const winner = next.a > next.b ? raw.a : raw.b; return casinoChat("House Challenge — Sudden death", `<p>Sudden-death totals: ${escapeHtml(raw.a)} ${next.a}, ${escapeHtml(raw.b)} ${next.b}. ${escapeHtml(winner)} wins ${credits(pot - fee)} after fee.</p>`); } return casinoChat("House Challenge — Tie", `<p>${escapeHtml(raw.a)} and ${escapeHtml(raw.b)} tied at ${raw.rollA}. Split the ${credits(pot)} pot; fee waived.</p>`); }
-  const winner = raw.rollA > raw.rollB ? raw.a : raw.b;
-  await casinoChat("House Challenge", `<p>${escapeHtml(raw.a)} rolled ${raw.rollA}; ${escapeHtml(raw.b)} rolled ${raw.rollB}.</p><p><b>Winner:</b> ${escapeHtml(winner)} receives ${credits(pot - fee)} after the 10% house fee (${credits(fee)}).</p>`);
-}
-async function crownAndCinders() {
-  const players = await setupPlayers("Crown & Cinders", "2–8 players, stake 5–20 credits each. Each player may optionally raise once by their original stake.", 2, 8, 5, 20);
-  if (!players) return;
-  const target = roll(6) + roll(6);
-  const results = [];
-  for (const p of players) {
-    const choice = await askDialog(`Crown & Cinders — ${p.name}`, `Dealer target is <b>${target}</b>. Choose call, raise once, or fold.`, {
-      call: { label: "Call", run: () => "call" }, raise: { label: "Raise", run: () => "raise" }, fold: { label: "Fold", run: () => "fold" }
-    });
-    if (choice === "fold" || choice === null) { results.push({ ...p, folded: true, committed: p.stake }); continue; }
-    const committed = p.stake * (choice === "raise" ? 2 : 1);
-    const total = roll(6) + roll(6);
-    results.push({ ...p, folded: false, committed, total, returned: total > target ? committed * 2 : total === target ? committed : 0, natural: total === 12 });
+async function houseChallenge(){
+  const x=await prompt("House Challenge",'<p>Two contestants stake equally (10–100). Enter their agreed contest check totals.</p><label>Contestant A <input name="a"></label><label>Contestant B <input name="b"></label><label>Stake each <input name="stake" type="number" min="10" max="100" value="10"></label><label>A check total <input name="ra" type="number"></label><label>B check total <input name="rb" type="number"></label>',{resolve:{label:"Resolve",run:h=>({a:h.find("[name=a]").val(),b:h.find("[name=b]").val(),stake:Number(h.find("[name=stake]").val()),ra:Number(h.find("[name=ra]").val()),rb:Number(h.find("[name=rb]").val())})}});
+  if(!x)return;if(!x.a||!x.b||!Number.isInteger(x.stake)||x.stake<10||x.stake>100||!Number.isFinite(x.ra)||!Number.isFinite(x.rb))return ui.notifications.error("Enter two names, a valid stake, and both check totals.");
+  const pot=x.stake*2,fee=Math.floor(pot*.1);
+  if(x.ra===x.rb){
+    const sd=await prompt("House Challenge — Tie","Play a different-approach sudden-death check or split the pot?",{sudden:{label:"Sudden death",run:()=>true},split:{label:"Split pot",run:()=>false}});
+    if(!sd)return post("House Challenge — Tie",`<p>Split ${money(pot)}; house fee waived.</p>`);
+    const y=await prompt("House Challenge — Sudden Death",`<p>Enter new check totals using a different agreed approach.</p><label>${esc(x.a)} <input name="a" type="number"></label><label>${esc(x.b)} <input name="b" type="number"></label>`,{resolve:{label:"Resolve",run:h=>({a:Number(h.find("[name=a]").val()),b:Number(h.find("[name=b]").val())})}});
+    if(!y||!Number.isFinite(y.a)||!Number.isFinite(y.b))return ui.notifications.error("Enter both sudden-death check totals.");
+    if(y.a===y.b)return post("House Challenge — Second Tie",`<p>Split ${money(pot)}; house fee waived.</p>`);
+    const winner=y.a>y.b?x.a:x.b;return post("House Challenge — Sudden Death",`<p>${esc(x.a)}: ${y.a}; ${esc(x.b)}: ${y.b}. <b>${esc(winner)}</b> receives ${money(pot-fee)} after the 10% fee.</p>`);
   }
-  const rows = results.map(p => `<li>${escapeHtml(p.name)}: ${p.folded ? "folded" : `rolled ${p.total}; ${credits(p.returned)} return${p.natural ? " (natural 12 bonus applies; GM award one extra stake)" : ""}`}</li>`).join("");
-  await casinoChat("Crown & Cinders", `<p>Dealer target: <b>${target}</b>.</p><ul>${rows}</ul><p>Winning returns are 2× committed stake; ties push; losses return 0. A natural 12 bonus is called out for GM award per journal rule.</p>`);
+  const winner=x.ra>x.rb?x.a:x.b;post("House Challenge",`<p>${esc(x.a)}: ${x.ra}; ${esc(x.b)}: ${x.rb}.</p><p><b>${esc(winner)}</b> receives ${money(pot-fee)} after the 10% house fee (${money(fee)}).</p>`);
 }
-async function lastCall() {
-  const players = await setupPlayers("Last Call", "1–6 players; stake 5–25 credits. Each player can bank or press after each roll, up to four presses after the opening roll.", 1, 6, 5, 25);
-  if (!players) return;
-  const output = [];
-  for (const p of players) {
-    let total = 0, presses = 0, returned = 0, reason = "";
-    while (true) {
-      const die = roll(6); total += die;
-      if (die === 1) { reason = "natural 1 — lost"; break; }
-      if (total >= 21) { reason = "bust — lost"; break; }
-      const bank = await askDialog(`Last Call — ${p.name}`, `Roll: <b>${die}</b>. Running total: <b>${total}</b>. Bank now or press again?`, {
-        bank: { label: "Bank", run: () => true }, press: { label: "Press", run: () => false }
-      });
-      if (bank === null || bank) {
-        returned = total >= 15 ? p.stake * 2 : p.stake;
-        reason = `banked at ${total}`; break;
-      }
-      if (presses >= 4) { returned = total >= 15 ? p.stake * 2 : p.stake; reason = "maximum presses reached; auto-banked"; break; }
-      presses++;
-    }
-    output.push(`<li>${escapeHtml(p.name)}: ${reason}; rolls total ${total}; return ${credits(returned)}</li>`);
+async function crownAndCinders(){
+  const ps=await playerSetup("Crown & Cinders","2–8 players; stake 5–20. Each player chooses call, raise once by one stake, or fold.",2,8,5,20);if(!ps)return;
+  const target=d6()+d6(),out=[];
+  for(const p of ps){
+    const choice=await prompt(`Crown & Cinders — ${p.name}`,`<p>Dealer target is <b>${target}</b>.</p>`,{call:{label:"Call",run:()=>"call"},raise:{label:"Raise",run:()=>"raise"},fold:{label:"Fold",run:()=>"fold"}});
+    if(choice!=="call"&&choice!=="raise"){out.push(`<li>${esc(p.name)} folded; loses ${money(p.stake)}.</li>`);continue;}
+    const committed=p.stake*(choice==="raise"?2:1),total=d6()+d6(),ret=total>target?committed*2:total===target?committed:0;
+    out.push(`<li>${esc(p.name)} rolled ${total}; committed ${committed}; return ${ret}${total===12?" (natural 12: award one additional stake bonus)":""}.</li>`);
   }
-  await casinoChat("Last Call", `<ul>${output.join("")}</ul><p>Returns include original stake. Natural 1 and 21+ bust lose the stake.</p>`);
+  post("Crown & Cinders",`<p>Dealer target: <b>${target}</b>.</p><ul>${out.join("")}</ul><p>Higher wins at 2× committed; tie pushes; lower loses. GM handles natural-12 bonus and credit distribution.</p>`);
 }
-async function pairOfKings() {
-  const raw = await askDialog("Pair of Kings", `<p>Exactly two players. Enter names, equal stakes (10–40), and Personality check totals. Dice are rolled secretly by the tool.</p><label>Player A <input name="a"></label><label>Player B <input name="b"></label><label>Stake each <input name="stake" type="number" min="10" max="40" value="20"></label><label>A Personality total <input name="pa" type="number"></label><label>B Personality total <input name="pb" type="number"></label>`, {
-    resolve: { label: "Deal hidden dice", run: html => ({ a: html.find('[name="a"]').val(), b: html.find('[name="b"]').val(), stake: Number(html.find('[name="stake"]').val()), pa: Number(html.find('[name="pa"]').val()), pb: Number(html.find('[name="pb"]').val()) }) }
-  });
-  if (!raw) return;
-  if (!raw.a || !raw.b || !Number.isInteger(raw.stake) || raw.stake < 10 || raw.stake > 40 || !Number.isFinite(raw.pa) || !Number.isFinite(raw.pb)) return ui.notifications.error("Enter two names, a 10–40 credit stake, and both Personality totals.");
-  const a = roll(6) + roll(6), b = roll(6) + roll(6);
-  const initiative = raw.pa === raw.pb ? raw.a : raw.pa > raw.pb ? raw.a : raw.b;
-  const response = await askDialog("Pair of Kings — Betting", `Hidden rolls dealt. ${escapeHtml(initiative)} has initiative. Will the first player raise 5 credits?`, {
-    raise: { label: "Raise 5", run: () => true }, stand: { label: "Stand", run: () => false }
-  });
-  let raised = !!response;
-  if (raised) {
-    const opponent = raiseBy === raw.a ? raw.b : raw.a;\n    const called = await askDialog("Pair of Kings — Response", `${escapeHtml(opponent)}: call the 5-credit raise or fold?`, {
-      call: { label: "Call", run: () => true }, fold: { label: "Fold", run: () => false }
-    });
-    if (!called) { const pot = raw.stake * 2 + 5, fee = Math.floor(pot * .1); return casinoChat("Pair of Kings", `<p>${escapeHtml(opponent)} folded. ${escapeHtml(raiseBy)} takes ${credits(pot - fee)} after the 10% house fee.</p>`); }
-  }
-  const pot = raw.stake * 2 + (raised ? 10 : 0), fee = Math.floor(pot * .1);
-  if (a === b) { const sudden = await askDialog("Pair of Kings — Tie", "Both hidden totals match. Play sudden death or split the pot?", { sudden: { label: "Sudden death", run: () => true }, split: { label: "Split pot", run: () => false } }); if (!sudden) return casinoChat("Pair of Kings — Tie", `<p>Both players rolled ${a}. Split ${credits(pot)}; house fee waived.</p>`); let da = roll(6), db = roll(6); if (da === db) { da = roll(6); db = roll(6); } if (da === db) return casinoChat("Pair of Kings — Second tie", `<p>Sudden-death dice tied twice. Split ${credits(pot)}.</p>`); const winner = da > db ? raw.a : raw.b; return casinoChat("Pair of Kings — Sudden death", `<p>Sudden-death dice: ${escapeHtml(raw.a)} ${da}, ${escapeHtml(raw.b)} ${db}. ${escapeHtml(winner)} receives ${credits(pot - fee)}.</p>`); }
-  const winner = a > b ? raw.a : raw.b;
-  await casinoChat("Pair of Kings — Reveal", `<p>${escapeHtml(raw.a)}: ${a}. ${escapeHtml(raw.b)}: ${b}.</p><p><b>${escapeHtml(winner)}</b> wins ${credits(pot - fee)} after the 10% fee.</p>`);
+async function lastCall(){
+  const ps=await playerSetup("Last Call","1–6 independent players; stake 5–25. Bank or press after each roll; maximum four presses after the opening roll.",1,6,5,25);if(!ps)return;
+  const out=[];
+  for(const p of ps){let total=0,presses=0,ret=0,reason="";while(true){const die=d6();total+=die;if(die===1){reason="natural 1 — lost";break;}if(total>=21){reason="bust — lost";break;}
+    const bank=await prompt(`Last Call — ${p.name}`,`<p>Rolled ${die}; running total <b>${total}</b>.</p>`,{bank:{label:"Bank",run:()=>"bank"},press:{label:"Press",run:()=>"press"}});
+    if(bank!=="press"){ret=total>=15?p.stake*2:p.stake;reason=`banked at ${total}`;break;}
+    if(presses>=4){ret=total>=15?p.stake*2:p.stake;reason="maximum presses reached; auto-banked";break;}presses++;
+  }out.push(`<li>${esc(p.name)}: ${reason}; total ${total}; return ${money(ret)}.</li>`);}
+  post("Last Call",`<ul>${out.join("")}</ul><p>Bank at 2–14 returns 1×; bank at 15–20 returns 2×; natural 1 or 21+ returns 0.</p>`);
 }
-async function runCasinoGame(id) {
-  if (!game.user.isGM) return ui.notifications.warn("Only the GM can operate casino games.");
-  try {
-    if (id === "hazard-wheel") return await hazardWheel();
-    if (id === "wheel-of-fortune") return await wheelFortune();
-    if (id === "house-challenge") return await houseChallenge();
-    if (id === "crown-and-cinders") return await crownAndCinders();
-    if (id === "last-call") return await lastCall();
-    if (id === "pair-of-kings") return await pairOfKings();
-    if (id === "three-draw-bluff") return ui.notifications.info("Use the dedicated Three-Draw Bluff menu.");
-  } catch (error) { console.error("DCC Clubs | Casino minigame error", error); ui.notifications.error(error.message); }
+async function pairOfKings(){
+  const x=await prompt("Pair of Kings",'<p>Two players, equal stakes 10–40. Enter Personality totals for initiative. The tool secretly rolls each 2d6 hand.</p><label>Player A <input name="a"></label><label>Player B <input name="b"></label><label>Stake each <input name="stake" type="number" min="10" max="40" value="20"></label><label>A Personality <input name="pa" type="number"></label><label>B Personality <input name="pb" type="number"></label>',{deal:{label:"Deal",run:h=>({a:h.find("[name=a]").val(),b:h.find("[name=b]").val(),stake:Number(h.find("[name=stake]").val()),pa:Number(h.find("[name=pa]").val()),pb:Number(h.find("[name=pb]").val())})}});
+  if(!x)return;if(!x.a||!x.b||!Number.isInteger(x.stake)||x.stake<10||x.stake>40||!Number.isFinite(x.pa)||!Number.isFinite(x.pb))return ui.notifications.error("Enter two names, valid equal stakes, and Personality totals.");
+  const a=d6()+d6(),b=d6()+d6(),first=x.pa>=x.pb?x.a:x.b,second=first===x.a?x.b:x.a;
+  const firstRaise=await prompt("Pair of Kings — Betting",`<p>${esc(first)} has initiative. Raise 5 credits or stand?</p>`,{raise:{label:"Raise 5",run:()=>true},stand:{label:"Stand",run:()=>false}});
+  let raiser=firstRaise?first:null;
+  if(!raiser){const secondRaise=await prompt("Pair of Kings — Betting",`<p>${esc(second)} may raise 5 credits or stand.</p>`,{raise:{label:"Raise 5",run:()=>true},stand:{label:"Stand",run:()=>false}});if(secondRaise)raiser=second;}
+  let pot=x.stake*2+(raiser?5:0);
+  if(raiser){const opponent=raiser===x.a?x.b:x.a;const called=await prompt("Pair of Kings — Response",`<p>${esc(opponent)}: call the 5-credit raise or fold?</p>`,{call:{label:"Call",run:()=>true},fold:{label:"Fold",run:()=>false}});if(!called){const fee=Math.floor(pot*.1);return post("Pair of Kings",`<p>${esc(opponent)} folded. ${esc(raiser)} receives ${money(pot-fee)} after the 10% fee.</p>`);}pot+=5;}
+  const fee=Math.floor(pot*.1);
+  if(a===b){const sd=await prompt("Pair of Kings — Tie","Play sudden death (1d6 each, one reroll if tied) or split?",{sudden:{label:"Sudden death",run:()=>true},split:{label:"Split pot",run:()=>false}});if(!sd)return post("Pair of Kings — Tie",`<p>Split ${money(pot)}; house fee waived.</p>`);let da=d6(),db=d6();if(da===db){da=d6();db=d6();}if(da===db)return post("Pair of Kings — Second Tie",`<p>Dice tied twice. Split ${money(pot)}.</p>`);const winner=da>db?x.a:x.b;return post("Pair of Kings — Sudden Death",`<p>${esc(x.a)} rolled ${da}; ${esc(x.b)} rolled ${db}. ${esc(winner)} receives ${money(pot-fee)}.</p>`);}
+  const winner=a>b?x.a:x.b;post("Pair of Kings — Reveal",`<p>${esc(x.a)}: ${a}; ${esc(x.b)}: ${b}.</p><p><b>${esc(winner)}</b> receives ${money(pot-fee)} after the 10% fee.</p>`);
 }
-class CasinoMinigamesMenu extends FormApplication {
-  static get defaultOptions() { return foundry.utils.mergeObject(super.defaultOptions, { id: "dcc-clubs-casino-games", title: "Desperado Casino Minigames", width: 460, height: "auto" }); }
-  async _renderInner() {
-    const root = document.createElement("div");
-    root.innerHTML = '<h2>Desperado Casino</h2><p>Choose a GM-operated minigame. Results are posted to chat; the GM remains responsible for collecting and distributing credits.</p>' + casinoGames.filter(([id]) => id !== "three-draw-bluff").map(([id, name]) => `<p><button type="button" data-game="${id}" style="width:100%">Run ${name}</button></p>`).join("");
-    root.querySelectorAll("button[data-game]").forEach(button => button.addEventListener("click", () => runCasinoGame(button.dataset.game)));
-    return root;
-  }
-  async _updateObject() {}
+async function runGame(id){if(!game.user.isGM)return ui.notifications.warn("Only the GM can operate casino games.");try{if(id==="hazard-wheel")return await hazardWheel();if(id==="wheel-of-fortune")return await wheelFortune();if(id==="house-challenge")return await houseChallenge();if(id==="crown-and-cinders")return await crownAndCinders();if(id==="last-call")return await lastCall();if(id==="pair-of-kings")return await pairOfKings();}catch(e){console.error("DCC Clubs | Casino minigame",e);ui.notifications.error(e.message);}}
+class CasinoMinigamesMenu extends FormApplication{
+  static get defaultOptions(){return foundry.utils.mergeObject(super.defaultOptions,{id:"dcc-clubs-casino-games",title:"Desperado Casino Minigames",width:460,height:"auto"});}
+  async _renderInner(){const root=document.createElement("div");root.innerHTML='<h2>Desperado Casino</h2><p>GM-operated game workflows. Credit transfers remain under GM control.</p>'+GAMES.map(([id,name])=>`<p><button type="button" data-game="${id}" style="width:100%">Run ${name}</button></p>`).join("");root.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>runGame(button.dataset.game)));return root;}
+  async _updateObject(){}
 }
-Hooks.once("init", () => {
-  game.settings.registerMenu(MODULE_ID, "casinoMinigamesMenu", { name: "Desperado Casino Minigames", label: "Open Casino Minigames", hint: "Run the six GM-assisted casino minigames.", icon: "fas fa-dice", type: CasinoMinigamesMenu, restricted: true });
-});
+Hooks.once("init",()=>game.settings.registerMenu(MODULE_ID,"casinoMinigamesMenu",{name:"Desperado Casino Minigames",label:"Open Casino Minigames",hint:"Run GM-assisted casino games.",icon:"fas fa-dice",type:CasinoMinigamesMenu,restricted:true}));

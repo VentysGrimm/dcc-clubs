@@ -19,7 +19,7 @@ function handValue(cards) {
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
   const groups = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
   const flush = cards.every(card => card.suit === cards[0].suit);
-  const straight = values[0] - values[2] === 2 && new Set(values).size === 3;
+  const unique = [...new Set(values)].sort((a, b) => b - a);\n  const straight = unique.length === 3 && (unique[0] - unique[2] === 2 || unique.join(",") === "14,3,2");\n  const straightValues = unique.join(",") === "14,3,2" ? [3, 2, 1] : values;
   let category = 0, kickers = values;
   if (groups[0][1] === 3) { category = 4; kickers = [groups[0][0]]; }
   else if (flush && straight) { category = 5; kickers = values; }
@@ -137,6 +137,36 @@ class ThreeDrawBluff {
         close: () => resolve()
       }).render(true));
     }
+  }
+
+  static async bluffPhase(state) {
+    const active = state.players.filter(player => !player.folded);
+    if (active.length < 2) return;
+    const options = active.map(player => `<option value="${player.name}">${player.name}</option>`).join("");
+    await new Promise(resolve => new Dialog({
+      title: "Three-Draw Bluff — Optional Personality bluff",
+      content: `<p>GM may skip this step. Choose the player attempting the one-time bluff, then enter the rolled Personality check and the highest opposing Personality score.</p><select name="bluffer" style="width:100%">${options}</select><label>Bluffer's check total <input name="check" type="number" style="width:100%"></label><label>Highest opposing Personality score <input name="target" type="number" style="width:100%"></label>`,
+      buttons: {
+        skip: { label: "Skip bluff", callback: () => resolve() },
+        check: { label: "Resolve bluff", callback: html => {
+          const bluffer = active.find(player => player.name === html.find('[name="bluffer"]').val());
+          const check = Number(html.find('[name="check"]').val());
+          const target = Number(html.find('[name="target"]').val());
+          if (!Number.isFinite(check) || !Number.isFinite(target)) { ui.notifications.error("Enter both check totals."); return false; }
+          if (check <= target) {
+            ChatMessage.create({ content: `${bluffer.name}'s Personality bluff fails. The player may still take an ordinary final betting action.` });
+            resolve();
+            return;
+          }
+          state.pot += bluffer.ante;
+          bluffer.committed += bluffer.ante;
+          ChatMessage.create({ content: `${bluffer.name} succeeds on the Personality bluff and announces a raise of ${bluffer.ante} credits. Each opponent must call or fold.` });
+          resolve();
+        } }
+      },
+      close: () => resolve()
+    }).render(true));
+    // A successful bluff is a pressure raise. The GM records opponents' calls/folds in the final betting stage.
   }
 
   static showdown(state) {

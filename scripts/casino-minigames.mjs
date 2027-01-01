@@ -53,8 +53,8 @@ async function crownAndCinders(){
   for(const p of ps){
     const choice=await prompt(`Crown & Cinders — ${p.name}`,`<p>Dealer target is <b>${target}</b>.</p>`,{call:{label:"Call",run:()=>"call"},raise:{label:"Raise",run:()=>"raise"},fold:{label:"Fold",run:()=>"fold"}});
     if(choice!=="call"&&choice!=="raise"){out.push(`<li>${esc(p.name)} folded; loses ${money(p.stake)}.</li>`);continue;}
-    const committed=p.stake*(choice==="raise"?2:1),total=d6()+d6(),ret=total>target?committed*2:total===target?committed:0;
-    out.push(`<li>${esc(p.name)} rolled ${total}; committed ${committed}; return ${ret}${total===12?" (natural 12: award one additional stake bonus)":""}.</li>`);
+    const committed=p.stake*(choice==="raise"?2:1),total=d6()+d6(),base=total>target?committed*2:total===target?committed:0,bonus=total===12?p.stake:0,ret=base+bonus;
+    out.push(`<li>${esc(p.name)} rolled ${total}; committed ${committed}; return ${ret}${bonus?` (includes natural-12 bonus of ${bonus})`:""}.</li>`);
   }
   post("Crown & Cinders",`<p>Dealer target: <b>${target}</b>.</p><ul>${out.join("")}</ul><p>Higher wins at 2× committed; tie pushes; lower loses. GM handles natural-12 bonus and credit distribution.</p>`);
 }

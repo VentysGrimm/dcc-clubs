@@ -9,7 +9,7 @@ Hooks.once("ready", () => {
   core = game.dccCore;
   if (!core) return console.info("DCC Clubs | DCC Core not active; standalone mode retained.");
   const check = core.compatibility.check({ moduleId: ID, requiredApi: 1, minimumFoundry: 14, maximumFoundry: 14 });
-  if (!check.compatible) return core.registry.setStatus(ID, "incompatible", check);
+  if (!check.compatible) { core.diagnostics.report("warn", "module-incompatible", ID + " cannot use this Core/Foundry version.", check); return; }
   core.registry.register(ID, { title: "DCC Clubs", version: game.modules.get(ID)?.version ?? "unknown", apiVersion: 1, capabilities: CAPABILITIES });
   core.registry.setStatus(ID, "active");
   Hooks.on("dccClubs:contentImported", payload => emit("clubs.content.imported", payload));
